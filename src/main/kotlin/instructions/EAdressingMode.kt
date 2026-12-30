@@ -4,9 +4,11 @@ enum class EAdressingMode {
     Immediate,
     ZeroPage,
     ZeroPageX,
+    ZeroPageY,
     Absolute,
     AbsoluteX,
     AbsoluteY,
     IndirectX,
-    IndirectY
+    IndirectY,
+    Implied
 }

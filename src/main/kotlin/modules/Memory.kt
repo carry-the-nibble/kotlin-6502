@@ -9,6 +9,6 @@ object Memory {
         data.fill(Byte8.ZERO)
     }
 
-    operator fun get(PC: Int): Byte8 = data[PC]
-    operator fun set(PC: Int, value: Byte8) = run { data[PC] = value }
+    operator fun get(address: Int): Byte8 = data[address]
+    operator fun set(address: Int, value: Byte8) = run { data[address] = value }
 }
