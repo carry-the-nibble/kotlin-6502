@@ -1,6 +1,12 @@
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
+import pl.retro.instructions.AND.Companion.AND_ABSOLUTE
+import pl.retro.instructions.AND.Companion.AND_ABSOLUTE_X
 import pl.retro.instructions.AND.Companion.AND_IMMEDIATE
+import pl.retro.instructions.AND.Companion.AND_INDIRECT_X
+import pl.retro.instructions.AND.Companion.AND_INDIRECT_Y
+import pl.retro.instructions.AND.Companion.AND_ZERO_PAGE
+import pl.retro.instructions.AND.Companion.AND_ZERO_PAGE_X
 import pl.retro.instructions.LDA.Companion.LDA_ABSOLUTE_0xAD
 import pl.retro.instructions.LDA.Companion.LDA_ABSOLUTE_X_0xBD
 import pl.retro.instructions.LDA.Companion.LDA_ABSOLUTE_Y_0xB9
@@ -20,6 +26,7 @@ import pl.retro.instructions.LDY.Companion.LDY_IMMEDIATE
 import pl.retro.instructions.LDY.Companion.LDY_ZERO_PAGE
 import pl.retro.instructions.LDY.Companion.LDY_ZERO_PAGE_X
 import pl.retro.modules.CPU
+import pl.retro.modules.Clock
 import pl.retro.modules.Memory
 import types.Byte8
 import kotlin.test.BeforeTest
@@ -30,6 +37,7 @@ class OpcodesTest {
 
     @BeforeTest
     fun beforeEach() {
+        Clock.reset()
         CPU.reset()
     }
 
@@ -42,13 +50,15 @@ class OpcodesTest {
 
             Memory[0xFFFC] = LDA_IMMEDIATE_0xA9
             Memory[0xFFFD] = value
+            // clear test writing/reading memory Clock.currentValue()
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(2, cycles)
             assertEquals(value, CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
+            assertEquals(2, Clock.currentValue())
         }
 
         @Test
@@ -58,13 +68,14 @@ class OpcodesTest {
             Memory[0x44] = value
             Memory[0xFFFC] = LDA_ZERO_PAGE_0xA5
             Memory[0xFFFD] = Byte8(0x44)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(value, CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(3, cycles)
+            assertEquals(3, Clock.currentValue())
         }
 
         @Test
@@ -73,13 +84,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDA_ZERO_PAGE_X_0xB5
             Memory[0xFFFD] = Byte8(0x80)
             Memory[0x8F] = Byte8(0x33)
-
-            val cycles = CPU.execute(Memory)
+            Clock.reset()
+            
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -89,13 +101,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDA_ZERO_PAGE_X_0xB5
             Memory[0xFFFD] = Byte8(0x80)
             Memory[0x7E] = Byte8(0x33)
-
-            val cycles = CPU.execute(Memory)
+            Clock.reset()
+            
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -106,13 +119,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDA_ABSOLUTE_0xAD
             Memory[0xFFFD] = Byte8(0b1010_1010)
             Memory[0xFFFE] = Byte8(0b1110_1110)
-
-            val cycles = CPU.execute(Memory)
+            Clock.reset()
+            
+            CPU.execute()
 
             assertEquals(Byte8(0x11), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -122,13 +136,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDA_ABSOLUTE_X_0xBD
             Memory[0xFFFD] = Byte8(0b0000_0001)
             Memory[0xFFFE] = Byte8(0b0000_0000)
-
-            val cycles = CPU.execute(Memory)
+            Clock.reset()
+            
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -138,13 +153,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDA_ABSOLUTE_X_0xBD
             Memory[0xFFFD] = Byte8(0b1111_1110)
             Memory[0xFFFE] = Byte8(0b0011_0010)
-
-            val cycles = CPU.execute(Memory)
+            Clock.reset()
+            
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(5, cycles)
+            assertEquals(5, Clock.currentValue())
         }
 
         @Test
@@ -154,13 +170,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDA_ABSOLUTE_Y_0xB9
             Memory[0xFFFD] = Byte8(0b0000_0001)
             Memory[0xFFFE] = Byte8(0b0000_0000)
-
-            val cycles = CPU.execute(Memory)
+            Clock.reset()
+            
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -170,13 +187,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDA_ABSOLUTE_Y_0xB9
             Memory[0xFFFD] = Byte8(0b1111_1110)
             Memory[0xFFFE] = Byte8(0b0011_0010)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(5, cycles)
+            assertEquals(5, Clock.currentValue())
         }
 
         @Test
@@ -190,13 +208,14 @@ class OpcodesTest {
 
             // address = 0011_1000_0011_0011 = 0x3833
             Memory[0x3833] = Byte8(0xAA)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0xAA), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ONE, CPU.N)
-            assertEquals(6, cycles)
+            assertEquals(6, Clock.currentValue())
         }
 
         @Test
@@ -215,13 +234,14 @@ class OpcodesTest {
             // address = 0x3834
 
             Memory[0x3834] = Byte8(0xCC) // base
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0xCC), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ONE, CPU.N)
-            assertEquals(5, cycles)
+            assertEquals(5, Clock.currentValue())
         }
 
         @Test
@@ -240,13 +260,14 @@ class OpcodesTest {
             // address = 0x3834
 
             Memory[0x3931] = Byte8(0xCC) // base
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0xCC), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ONE, CPU.N)
-            assertEquals(6, cycles)
+            assertEquals(6, Clock.currentValue())
         }
     }
 
@@ -259,10 +280,11 @@ class OpcodesTest {
 
             Memory[0xFFFC] = LDX_IMMEDIATE
             Memory[0xFFFD] = value
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(2, cycles)
+            assertEquals(2, Clock.currentValue())
             assertEquals(value, CPU.X)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
@@ -275,13 +297,14 @@ class OpcodesTest {
             Memory[0x44] = value
             Memory[0xFFFC] = LDX_ZERO_PAGE
             Memory[0xFFFD] = Byte8(0x44)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(value, CPU.X)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(3, cycles)
+            assertEquals(3, Clock.currentValue())
         }
 
         @Test
@@ -290,13 +313,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDX_ZERO_PAGE_Y
             Memory[0xFFFD] = Byte8(0x80)
             Memory[0x8F] = Byte8(0x33)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.X)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -306,13 +330,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDX_ZERO_PAGE_Y
             Memory[0xFFFD] = Byte8(0x80)
             Memory[0x7E] = Byte8(0x33)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.X)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -323,13 +348,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDX_ABSOLUTE
             Memory[0xFFFD] = Byte8(0b1010_1010)
             Memory[0xFFFE] = Byte8(0b1110_1110)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x11), CPU.X)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -339,13 +365,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDX_ABSOLUTE_Y
             Memory[0xFFFD] = Byte8(0b0000_0001)
             Memory[0xFFFE] = Byte8(0b0000_0000)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.X)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -355,13 +382,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDX_ABSOLUTE_Y
             Memory[0xFFFD] = Byte8(0b1111_1110)
             Memory[0xFFFE] = Byte8(0b0011_0010)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.X)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(5, cycles)
+            assertEquals(5, Clock.currentValue())
         }
     }
 
@@ -374,10 +402,11 @@ class OpcodesTest {
 
             Memory[0xFFFC] = LDY_IMMEDIATE
             Memory[0xFFFD] = value
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(2, cycles)
+            assertEquals(2, Clock.currentValue())
             assertEquals(value, CPU.Y)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
@@ -390,13 +419,14 @@ class OpcodesTest {
             Memory[0x44] = value
             Memory[0xFFFC] = LDY_ZERO_PAGE
             Memory[0xFFFD] = Byte8(0x44)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(value, CPU.Y)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(3, cycles)
+            assertEquals(3, Clock.currentValue())
         }
 
         @Test
@@ -405,13 +435,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDY_ZERO_PAGE_X
             Memory[0xFFFD] = Byte8(0x80)
             Memory[0x8F] = Byte8(0x33)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.Y)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -421,13 +452,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDY_ZERO_PAGE_X
             Memory[0xFFFD] = Byte8(0x80)
             Memory[0x7E] = Byte8(0x33)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.Y)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -438,13 +470,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDY_ABSOLUTE
             Memory[0xFFFD] = Byte8(0b1010_1010)
             Memory[0xFFFE] = Byte8(0b1110_1110)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x11), CPU.Y)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -454,13 +487,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDY_ABSOLUTE_X
             Memory[0xFFFD] = Byte8(0b0000_0001)
             Memory[0xFFFE] = Byte8(0b0000_0000)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.Y)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
@@ -470,13 +504,14 @@ class OpcodesTest {
             Memory[0xFFFC] = LDY_ABSOLUTE_X
             Memory[0xFFFD] = Byte8(0b1111_1110)
             Memory[0xFFFE] = Byte8(0b0011_0010)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
             assertEquals(Byte8(0x33), CPU.Y)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(5, cycles)
+            assertEquals(5, Clock.currentValue())
         }
     }
 
@@ -490,109 +525,201 @@ class OpcodesTest {
             Memory[0xFFFC] = AND_IMMEDIATE
             Memory[0xFFFD] = memVal
             CPU.A = Byte8(0b1111_1100)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(2, cycles)
+            assertEquals(2, Clock.currentValue())
             assertEquals(Byte8(0b1010_1100), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ONE, CPU.N)
         }
 
         @Test
-        fun LDY_ZERO_PAGE_Test() {
-            val value = Byte8(0x11)
+        fun AND_ZERO_PAGE_Test() {
+            val value = Byte8(0b1010_1110)
+            CPU.A = Byte8(0b1111_1100)
 
             Memory[0x44] = value
-            Memory[0xFFFC] = LDY_ZERO_PAGE
+            Memory[0xFFFC] = AND_ZERO_PAGE
             Memory[0xFFFD] = Byte8(0x44)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(value, CPU.Y)
+            assertEquals(Byte8(0b1010_1100), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
-            assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(3, cycles)
+            assertEquals(Byte8.ONE, CPU.N)
+            assertEquals(3, Clock.currentValue())
         }
 
         @Test
-        fun LDY_ZERO_PAGE_X_Test() {
+        fun AND_ZERO_PAGE_X_Test() {
             CPU.X = Byte8(0xF)
-            Memory[0xFFFC] = LDY_ZERO_PAGE_X
+            CPU.A = Byte8(0b1111_1100)
+
+            Memory[0xFFFC] = AND_ZERO_PAGE_X
             Memory[0xFFFD] = Byte8(0x80)
-            Memory[0x8F] = Byte8(0x33)
+            Memory[0x8F] = Byte8(0b1010_1110)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(Byte8(0x33), CPU.Y)
+            assertEquals(Byte8(0b1010_1100), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
-            assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(Byte8.ONE, CPU.N)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
-        fun LDX_ZERO_PAGE_Y_WrapAround_Test() {
+        fun AND_ZERO_PAGE_X_WrapAround_Test() {
             CPU.X = Byte8(0xFE)
+            CPU.A = Byte8(0b1111_1100)
 
-            Memory[0xFFFC] = LDY_ZERO_PAGE_X
+            Memory[0xFFFC] = AND_ZERO_PAGE_X
             Memory[0xFFFD] = Byte8(0x80)
-            Memory[0x7E] = Byte8(0x33)
+            Memory[0x7E] = Byte8(0b1010_1110)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(Byte8(0x33), CPU.Y)
+            assertEquals(Byte8(0b1010_1100), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
-            assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(Byte8.ONE, CPU.N)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
-        fun LDY_ABSOLUTE_Test() {
+        fun AND_ABSOLUTE_Test() {
+            CPU.A = Byte8(0b1111_1100)
             val address = 0b1110_1110_1010_1010
 
-            Memory[address] = Byte8(0x11)
-            Memory[0xFFFC] = LDY_ABSOLUTE
+            Memory[address] = Byte8(0b1001_1000)
+            Memory[0xFFFC] = AND_ABSOLUTE
             Memory[0xFFFD] = Byte8(0b1010_1010)
             Memory[0xFFFE] = Byte8(0b1110_1110)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(Byte8(0x11), CPU.Y)
+            assertEquals(Byte8(0b1001_1000), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
-            assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(Byte8.ONE, CPU.N)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
-        fun LDY_ABSOLUTE_X_Test() {
-            Memory[0x2] = Byte8(0x33)
+        fun AND_ABSOLUTE_X_Test() {
+            Memory[0x2] = Byte8(0b1111_1100)
             CPU.X = Byte8(0b0000_0001)
-            Memory[0xFFFC] = LDY_ABSOLUTE_X
+            CPU.A = Byte8(0b0001_0101)
+
+            Memory[0xFFFC] = AND_ABSOLUTE_X
             Memory[0xFFFD] = Byte8(0b0000_0001)
             Memory[0xFFFE] = Byte8(0b0000_0000)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(Byte8(0x33), CPU.Y)
+            assertEquals(Byte8(0b0001_0100), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(4, cycles)
+            assertEquals(4, Clock.currentValue())
         }
 
         @Test
-        fun LDY_ABSOLUTE_X_PageChanged_Test() {
-            Memory[0x33FD] = Byte8(0x33)
+        fun AND_ABSOLUTE_X_PageChanged_Test() {
+            Memory[0x33FD] = Byte8(0b1111_1100)
             CPU.X = Byte8(0b1111_1111)
-            Memory[0xFFFC] = LDY_ABSOLUTE_X
+            CPU.A = Byte8(0b0001_0101)
+
+            Memory[0xFFFC] = AND_ABSOLUTE_X
             Memory[0xFFFD] = Byte8(0b1111_1110)
             Memory[0xFFFE] = Byte8(0b0011_0010)
+            Clock.reset()
 
-            val cycles = CPU.execute(Memory)
+            CPU.execute()
 
-            assertEquals(Byte8(0x33), CPU.Y)
+            assertEquals(Byte8(0b0001_0100), CPU.A)
             assertEquals(Byte8.ZERO, CPU.Z)
             assertEquals(Byte8.ZERO, CPU.N)
-            assertEquals(5, cycles)
+            assertEquals(5, Clock.currentValue())
+        }
+
+        @Test
+        fun AND_INDIRECT_X() {
+            CPU.A = Byte8(0b1111_1100)
+            CPU.X = Byte8(0b0011_1000) // 0011_1000 = 0x38
+            Memory[0xFFFC] = AND_INDIRECT_X
+
+            Memory[0xFFFD] = Byte8(0b1111_0000) // 0xF0 operand
+            Memory[0x28] = Byte8(0b0011_0011) // low
+            Memory[0x29] = Byte8(0b0011_1000) // high
+
+            // address = 0011_1000_0011_0011 = 0x3833
+            Memory[0x3833] = Byte8(0b1010_1010)
+            Clock.reset()
+
+            CPU.execute()
+
+            assertEquals(Byte8(0b1010_1000), CPU.A)
+            assertEquals(Byte8.ZERO, CPU.Z)
+            assertEquals(Byte8.ONE, CPU.N)
+            assertEquals(6, Clock.currentValue())
+        }
+
+        @Test
+        fun AND_INDIRECT_Y_Test() {
+            CPU.A = Byte8(0b1111_1100)
+
+            Memory[0xFFFC] = AND_INDIRECT_Y
+            // pointer
+            Memory[0xFFFD] = Byte8(0b1111_0000) // 0xF0
+            Memory[0xF0] = Byte8(0b0011_0011) // low
+            Memory[0xF1] = Byte8(0b0011_1000) // high
+
+            // address = 0011_1000_0011_0011 = 0x3833
+            // base = 0x3833
+            CPU.Y = Byte8(0x1)
+            // address = 0x3834
+
+            Memory[0x3834] = Byte8(0b1000_1111) // base
+            Clock.reset()
+
+            CPU.execute()
+
+            assertEquals(Byte8(0b1000_1100), CPU.A)
+            assertEquals(Byte8.ZERO, CPU.Z)
+            assertEquals(Byte8.ONE, CPU.N)
+            assertEquals(5, Clock.currentValue())
+        }
+
+        @Test
+        fun AND_INDIRECT_Y_PageChanged_Test() {
+            CPU.A = Byte8(0b1111_1100)
+
+            Memory[0xFFFC] = AND_INDIRECT_Y
+
+            // pointer
+            Memory[0xFFFD] = Byte8(0b1111_0000) // 0xF0
+
+            Memory[0xF0] = Byte8(0b0011_0011) // low
+            Memory[0xF1] = Byte8(0b0011_1000) // high
+
+            // address = 0011_1000_0011_0011 = 0x3833
+            // base = 0x3833
+            CPU.Y = Byte8(0b1111_1110)
+            // address = 0x3834
+
+            Memory[0x3931] = Byte8(0b1001_1100) // base
+            Clock.reset()
+
+            CPU.execute()
+
+            assertEquals(Byte8(0b1001_1100), CPU.A)
+            assertEquals(Byte8.ZERO, CPU.Z)
+            assertEquals(Byte8.ONE, CPU.N)
+            assertEquals(6, Clock.currentValue())
         }
     }
 }

@@ -9,15 +9,14 @@ import pl.retro.instructions.AND.Companion.AND_INDIRECT_X
 import pl.retro.instructions.AND.Companion.AND_INDIRECT_Y
 import pl.retro.instructions.AND.Companion.AND_ZERO_PAGE
 import pl.retro.instructions.AND.Companion.AND_ZERO_PAGE_X
-import pl.retro.instructions.EAdressingMode
-import pl.retro.instructions.EAdressingMode.Absolute
-import pl.retro.instructions.EAdressingMode.AbsoluteX
-import pl.retro.instructions.EAdressingMode.AbsoluteY
-import pl.retro.instructions.EAdressingMode.Immediate
-import pl.retro.instructions.EAdressingMode.IndirectX
-import pl.retro.instructions.EAdressingMode.IndirectY
-import pl.retro.instructions.EAdressingMode.ZeroPage
-import pl.retro.instructions.EAdressingMode.ZeroPageX
+import pl.retro.modules.EAddressingMode.Absolute
+import pl.retro.modules.EAddressingMode.AbsoluteX
+import pl.retro.modules.EAddressingMode.AbsoluteY
+import pl.retro.modules.EAddressingMode.Immediate
+import pl.retro.modules.EAddressingMode.IndirectX
+import pl.retro.modules.EAddressingMode.IndirectY
+import pl.retro.modules.EAddressingMode.ZeroPage
+import pl.retro.modules.EAddressingMode.ZeroPageX
 import pl.retro.instructions.LDA
 import pl.retro.instructions.LDA.Companion.LDA_ABSOLUTE_0xAD
 import pl.retro.instructions.LDA.Companion.LDA_ABSOLUTE_X_0xBD
@@ -54,7 +53,7 @@ object Opcodes {
 
         LDX_IMMEDIATE to LDX(Immediate),
         LDX_ZERO_PAGE to LDX(ZeroPage),
-        LDX_ZERO_PAGE_Y to LDX(EAdressingMode.ZeroPageY),
+        LDX_ZERO_PAGE_Y to LDX(EAddressingMode.ZeroPageY),
         LDX_ABSOLUTE to LDX(Absolute),
         LDX_ABSOLUTE_Y to LDX(AbsoluteY),
 

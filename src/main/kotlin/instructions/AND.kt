@@ -1,83 +1,51 @@
 package pl.retro.instructions
 
-import pl.retro.instructions.EAdressingMode.*
+import pl.retro.modules.EAddressingMode.*
 import pl.retro.modules.CPU
-import pl.retro.modules.Memory
+import pl.retro.modules.EAddressingMode
 import types.Byte8
 
-class AND(private val addressingMode: EAdressingMode) : Instruction {
+class AND(private val addressingMode: EAddressingMode) : Instruction {
 
-    override fun execute(mem: Memory, cpu: CPU): Long {
-        var cycles = getExpectedCycles()
-
+    override fun execute() {
         when (addressingMode) {
             Immediate -> {
-                val value = immediateValue(mem, cpu)
+                val value = immediateValue()
                 CPU.A = CPU.A.and(value)
             }
             ZeroPage -> {
-                val value = zeroPageValue(mem, cpu)
+                val value = zeroPageValue()
                 CPU.A = CPU.A.and(value)
             }
             ZeroPageX -> {
-                val value = zeroPageValue(mem, cpu)
+                val value = zeroPageXValue()
                 CPU.A = CPU.A.and(value)
             }
             Absolute -> {
-                val value = absoluteValue(mem, cpu)
+                val value = absoluteValue()
                 CPU.A = CPU.A.and(value)
             }
             AbsoluteX -> {
-                val value = absoluteXValue(mem, cpu)
-                CPU.A = CPU.A.and(value.first)
-
-                if (value.second) {
-                    cycles++
-                }
+                val value = absoluteXValue()
+                CPU.A = CPU.A.and(value)
             }
             AbsoluteY -> {
-                val value = absoluteYValue(mem, cpu)
-                CPU.A = CPU.A.and(value.first)
-
-                if (value.second) {
-                    cycles++
-                }
+                val value = absoluteYValue()
+                CPU.A = CPU.A.and(value)
             }
             IndirectX -> {
-                val value = indirectXValue(mem, cpu)
+                val value = indirectXValue()
                 CPU.A = CPU.A.and(value)
             }
             IndirectY -> {
-                val value = indirectYValue(mem, cpu)
-                CPU.A = CPU.A.and(value.first)
-
-                if (value.second) {
-                    cycles++
-                }
+                val value = indirectYValue()
+                CPU.A = CPU.A.and(value)
             }
             ZeroPageY,
             Implied-> throw IllegalArgumentException("AND doesn't support $addressingMode")
         }
 
         CPU.setZN(CPU.A)
-
-        return cycles
-    }
-
-    fun getExpectedCycles(): Long {
-        return when (addressingMode) {
-            Immediate -> 2
-            ZeroPage -> 3
-            ZeroPageX -> 4
-            Absolute -> 4
-            AbsoluteX -> 4
-            AbsoluteY -> 4
-            IndirectX -> 6
-            IndirectY  -> 5
-            ZeroPageY,
-            Implied -> throw IllegalArgumentException("AND doesn't support $addressingMode")
-
-        }
     }
 
     companion object {

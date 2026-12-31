@@ -1,77 +1,46 @@
 package pl.retro.instructions
 
 import pl.retro.modules.CPU
-import pl.retro.modules.Memory
+import pl.retro.modules.EAddressingMode
 import types.Byte8
 
-class LDA(private val addressingMode: EAdressingMode) : Instruction {
+class LDA(private val addressingMode: EAddressingMode) : Instruction {
 
-    override fun execute(mem: Memory, cpu: CPU): Long {
-        var cycles = getExpectedCycles()
-
+    override fun execute() {
         when (addressingMode) {
-            EAdressingMode.Immediate -> {
-                CPU.A = immediateValue(mem, cpu)
+            EAddressingMode.Immediate -> {
+                CPU.A = immediateValue()
             }
-            EAdressingMode.ZeroPage -> {
-                CPU.A = zeroPageValue(mem, cpu)
+            EAddressingMode.ZeroPage -> {
+                CPU.A = zeroPageValue()
             }
-            EAdressingMode.ZeroPageX -> {
-                CPU.A = zeroPageXValue(mem, cpu)
+            EAddressingMode.ZeroPageX -> {
+                CPU.A = zeroPageXValue()
             }
-            EAdressingMode.Absolute -> {
-                CPU.A = absoluteValue(mem, cpu)
+            EAddressingMode.Absolute -> {
+                CPU.A = absoluteValue()
             }
-            EAdressingMode.AbsoluteX -> {
-                val value = absoluteXValue(mem, cpu)
-                CPU.A = value.first
-                if (value.second) {
-                    cycles++
-                }
+            EAddressingMode.AbsoluteX -> {
+                val value = absoluteXValue()
+                CPU.A = value
             }
-            EAdressingMode.AbsoluteY -> {
-                val value = absoluteYValue(mem, cpu)
-                CPU.A = value.first
-
-                if (value.second) {
-                    cycles++
-                }
+            EAddressingMode.AbsoluteY -> {
+                val value = absoluteYValue()
+                CPU.A = value
             }
-            EAdressingMode.IndirectX -> {
-                CPU.A = indirectXValue(mem, cpu)
+            EAddressingMode.IndirectX -> {
+                CPU.A = indirectXValue()
             }
-            EAdressingMode.IndirectY -> {
-                val value = indirectYValue(mem, cpu)
-                CPU.A = value.first
-
-                if (value.second) {
-                    cycles++
-                }
+            EAddressingMode.IndirectY -> {
+                val value = indirectYValue()
+                CPU.A = value
             }
-            EAdressingMode.ZeroPageY,
-            EAdressingMode.Implied ->
+            EAddressingMode.ZeroPageY,
+            EAddressingMode.Implied ->
                 throw IllegalArgumentException("LDA doesn't support $addressingMode")
         }
 
         CPU.setZN(CPU.A)
-
-        return cycles
-    }
-
-    fun getExpectedCycles(): Long {
-        return when (addressingMode) {
-            EAdressingMode.Immediate -> 2
-            EAdressingMode.ZeroPage  -> 3
-            EAdressingMode.ZeroPageX -> 4
-            EAdressingMode.Absolute  -> 4
-            EAdressingMode.AbsoluteX -> 4
-            EAdressingMode.AbsoluteY -> 4
-            EAdressingMode.IndirectX -> 6
-            EAdressingMode.IndirectY -> 5
-            EAdressingMode.ZeroPageY,
-            EAdressingMode.Implied ->
-                throw IllegalArgumentException("LDA doesn't support $addressingMode")
-        }
     }
 
     companion object {

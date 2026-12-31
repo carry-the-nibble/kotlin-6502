@@ -9,6 +9,12 @@ object Memory {
         data.fill(Byte8.ZERO)
     }
 
-    operator fun get(address: Int): Byte8 = data[address]
-    operator fun set(address: Int, value: Byte8) = run { data[address] = value }
+    operator fun get(address: Int): Byte8 {
+        Clock.tick()
+        return data[address]
+    }
+    operator fun set(address: Int, value: Byte8) = run {
+        Clock.tick()
+        data[address] = value
+    }
 }

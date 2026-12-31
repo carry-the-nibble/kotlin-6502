@@ -47,16 +47,14 @@ object CPU {
         N = Byte8(0)
     }
 
-    fun fetchByte(mem: Memory): Byte8 {
-        return mem[PC].also { PC++ }
+    fun fetchByte(): Byte8 {
+        return Memory[PC].also { PC++ }
     }
 
-    fun execute(mem: Memory): Long {
-        val code = fetchByte(mem)
+    fun execute() {
+        val code = fetchByte()
         val operation = Opcodes[code]
-        val cycles = operation?.execute(mem, this)
-
-        return cycles ?: 0
+        operation?.execute()
     }
 
     fun setZN(value: Byte8) {

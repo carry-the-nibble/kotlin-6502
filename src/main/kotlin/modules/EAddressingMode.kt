@@ -1,6 +1,6 @@
-package pl.retro.instructions
+package pl.retro.modules
 
-enum class EAdressingMode {
+enum class EAddressingMode {
     Immediate,
     ZeroPage,
     ZeroPageX,

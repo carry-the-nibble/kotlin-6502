@@ -1,62 +1,38 @@
 package pl.retro.instructions
 
 import pl.retro.modules.CPU
-import pl.retro.modules.Memory
+import pl.retro.modules.EAddressingMode
 import types.Byte8
 
-class LDX(private val addressingMode: EAdressingMode) : Instruction {
+class LDX(private val addressingMode: EAddressingMode) : Instruction {
 
-    override fun execute(mem: Memory, cpu: CPU): Long {
-        var cycles = getExpectedCycles()
-
+    override fun execute() {
         when (addressingMode) {
-            EAdressingMode.Immediate -> {
-                CPU.X = immediateValue(mem, cpu)
+            EAddressingMode.Immediate -> {
+                CPU.X = immediateValue()
             }
-            EAdressingMode.ZeroPage -> {
-                CPU.X = zeroPageValue(mem, cpu)
+            EAddressingMode.ZeroPage -> {
+                CPU.X = zeroPageValue()
             }
-            EAdressingMode.ZeroPageY -> {
-                CPU.X = zeroPageYValue(mem, cpu)
+            EAddressingMode.ZeroPageY -> {
+                CPU.X = zeroPageYValue()
             }
-            EAdressingMode.Absolute -> {
-                CPU.X = absoluteValue(mem, cpu)
+            EAddressingMode.Absolute -> {
+                CPU.X = absoluteValue()
             }
-            EAdressingMode.AbsoluteY -> {
-                val value = absoluteYValue(mem, cpu)
-                CPU.X = value.first
-
-                if (value.second) {
-                    cycles++
-                }
+            EAddressingMode.AbsoluteY -> {
+                val value = absoluteYValue()
+                CPU.X = value
             }
-            EAdressingMode.AbsoluteX,
-            EAdressingMode.IndirectX,
-            EAdressingMode.IndirectY,
-            EAdressingMode.ZeroPageX,
-            EAdressingMode.Implied->
+            EAddressingMode.AbsoluteX,
+            EAddressingMode.IndirectX,
+            EAddressingMode.IndirectY,
+            EAddressingMode.ZeroPageX,
+            EAddressingMode.Implied->
                 throw IllegalArgumentException("LDX doesn't support $addressingMode")
         }
 
         CPU.setZN(CPU.X)
-
-        return cycles
-    }
-
-    fun getExpectedCycles(): Long {
-        return when (addressingMode) {
-            EAdressingMode.Immediate -> 2
-            EAdressingMode.ZeroPage  -> 3
-            EAdressingMode.ZeroPageY -> 4
-            EAdressingMode.Absolute  -> 4
-            EAdressingMode.AbsoluteY -> 4
-            EAdressingMode.AbsoluteX,
-            EAdressingMode.IndirectX,
-            EAdressingMode.IndirectY,
-            EAdressingMode.ZeroPageX,
-            EAdressingMode.Implied
-                -> throw IllegalArgumentException("LDX doesn't support $addressingMode")
-        }
     }
 
     companion object {
