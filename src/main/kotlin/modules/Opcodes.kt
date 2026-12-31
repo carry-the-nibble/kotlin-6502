@@ -38,6 +38,15 @@ import pl.retro.instructions.LDY.Companion.LDY_ABSOLUTE_X
 import pl.retro.instructions.LDY.Companion.LDY_IMMEDIATE
 import pl.retro.instructions.LDY.Companion.LDY_ZERO_PAGE
 import pl.retro.instructions.LDY.Companion.LDY_ZERO_PAGE_X
+import pl.retro.instructions.ORA
+import pl.retro.instructions.ORA.Companion.ORA_ABSOLUTE
+import pl.retro.instructions.ORA.Companion.ORA_ABSOLUTE_X
+import pl.retro.instructions.ORA.Companion.ORA_ABSOLUTE_Y
+import pl.retro.instructions.ORA.Companion.ORA_IMMEDIATE
+import pl.retro.instructions.ORA.Companion.ORA_INDIRECT_X
+import pl.retro.instructions.ORA.Companion.ORA_INDIRECT_Y
+import pl.retro.instructions.ORA.Companion.ORA_ZERO_PAGE
+import pl.retro.instructions.ORA.Companion.ORA_ZERO_PAGE_X
 import types.Byte8
 
 object Opcodes {
@@ -71,6 +80,15 @@ object Opcodes {
         AND_ABSOLUTE_Y to AND(AbsoluteY),
         AND_INDIRECT_X to AND(IndirectX),
         AND_INDIRECT_Y to AND(IndirectY),
+
+        ORA_IMMEDIATE to ORA(Immediate),
+        ORA_ZERO_PAGE to ORA(ZeroPage),
+        ORA_ZERO_PAGE_X to ORA(ZeroPageX),
+        ORA_ABSOLUTE to ORA(Absolute),
+        ORA_ABSOLUTE_X to ORA(AbsoluteX),
+        ORA_ABSOLUTE_Y to ORA(AbsoluteY),
+        ORA_INDIRECT_X to ORA(IndirectX),
+        ORA_INDIRECT_Y to ORA(IndirectY),
     )
 
     operator fun get(opcode: Byte8) = opcodes[opcode]

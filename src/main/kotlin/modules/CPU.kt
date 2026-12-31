@@ -54,7 +54,9 @@ object CPU {
     fun execute() {
         val code = fetchByte()
         val operation = Opcodes[code]
-        operation?.execute()
+        val instruction = operation
+            ?: throw IllegalStateException("Unknown opcode: 0x%02X".format(code.getInt()))
+        instruction.execute()
     }
 
     fun setZN(value: Byte8) {
